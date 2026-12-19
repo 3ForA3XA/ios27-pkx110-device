@@ -37,7 +37,7 @@ archives = [
   # It replaces component:NativeUfs (whose build-arm-driver.py lib lacks the verified-block symbols).
   # It consumes the official 24A446 [root] data (env from profile) and the signed policies shipped in
   # scripts/policies/ipados-27.0.1-24A446/ (committed to the framework fork).
-  "build-pagani-source-storage.py",
+  "build-pagani-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",
   # iOS18-era build-ufs-storage-bindings.py removed: its binding addresses are pinned to the
   # 21H461 kernelcache (SHA f18b4df8) and do not apply to iOS27/24A446.
   "component:VirtioMmioBlock",
