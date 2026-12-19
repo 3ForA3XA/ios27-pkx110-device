@@ -18,7 +18,7 @@ fetch = ["AppleLogo", "KernelCache", "DeviceTree", "StaticTrustCache", "Cryptex1
 # Adreno830 is the A830 kernel GPU driver (local source: local.toml or --local-module driver:Adreno830=../Adreno830).
 # AdrenoMetal is selected from the start: the staged accelerator compiles against its OriginalAcceleratorABI.h; it is a
 # payload-stage component and adds nothing to the kernel archives.
-include = ["BootProgress", "NativeAES", "NativeKeyStoreEvents", "NativeMobileDisplay", "NativeRamBlock", "NativeUfs", "NativeVirtioBlock", "PaganiArmCpu", "PaganiArmDTPlatform", "PaganiDarwinBoot", "ShengPlatformPower", "Stage7Probe", "NativePrelink", "PaganiVerifiedRoot", "Sm8750Platform", "PaganiInput", "PaganiPanel", "QcomGeniSpi", "Adreno830", "AdrenoMetal", "PaganiAdsp", "PaganiAudio", "PaganiBattery", "PaganiHaptics", "PaganiSensors", "PaganiSpeaker", "PaganiWifi", "PaganiBt", "PaganiCamera", "PaganiTorch"]
+include = ["BootProgress", "SoftwareAES", "NativeKeyStoreEvents", "GopFramebuffer", "NativeRamBlock", "NativeUfs", "VirtioMmioBlock", "PaganiArmCpu", "PaganiArmDTPlatform", "PaganiDarwinBoot", "ShengPlatformPower", "Stage7Probe", "XnuPrelink", "PaganiVerifiedRoot", "Sm8750Platform", "PaganiInput", "PaganiPanel", "QcomGeniSpi", "Adreno830", "AdrenoMetal", "PaganiAdsp", "PaganiAudio", "PaganiBattery", "PaganiHaptics", "PaganiSensors", "PaganiSpeaker", "PaganiWifi", "PaganiBt", "PaganiCamera", "PaganiTorch"]
 
 [kernel]
 config_fragments = ["arch:configs/common.config", "soc:configs/sm8750.config", "os:configs/ipados.config"]
@@ -29,14 +29,14 @@ archives = [
   "build-corecrypto-14.py --namespace",
   "build-libpthread-kernel.py",
   "component:PaganiArmCpu",
-  "component:NativeAES",
+  "component:SoftwareAES",
   "component:NativeUfs",
   "build-ufs-storage-bindings.py --kernelcache ../../../../ipsw/24A446/kernelcache.decompressed",
-  "component:NativeVirtioBlock",
+  "component:VirtioMmioBlock",
   "component:NativeRamBlock",
   "component:ShengPlatformPower",
   "build-pagani-verified-root-probe.py --component os --include-systemos",
-  "component:NativeMobileDisplay",
+  "component:GopFramebuffer",
   # The A830 driver archive, then the board glue (PaganiGpuBoard, pagani_gpu_start) and the pinned gen80000 firmware
   # appended to it (scripts/build-pagani-gpu.py). The driver runs only with pagani-gpu=1 ([payload] kernel_args);
   # dropping that argument (--kernel-arg pagani-gpu=0) gives the CPU-composited image of before.
@@ -76,7 +76,7 @@ archives = [
 ]
 
 [kernel.prelink]
-tool = "kits/NativePrelink/emit_prelink.py"
+tool = "kits/XnuPrelink/emit_prelink.py"
 kernel = "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf"
 kernelcache_sha256 = "f18b4df865405f2a287b84977d7aca745e056d656d9fc9df1662970ce2969de7"
 slide = "-0x1000000"
