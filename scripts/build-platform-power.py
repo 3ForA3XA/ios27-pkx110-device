@@ -10,9 +10,19 @@ can link the ABI-qualified ShengPlatformPower bridge.
 
 The archive path matches build-xnu-4k-baseline.sh's SHENG_PMGR=1 force-load:
     <tree>/build/sheng-platform-power/libShengPlatformPower.a
+
+IMPORTANT (24A446 bring-up fix): the stub must be compiled with the kernel's
+own C ABI, not a plain `xcrun clang -arch arm64`. The XNU link target is
+`arm64e.kernel`; an object built with `-arch arm64` has the wrong Mach-O
+subtype and is silently discarded by ld ("found architecture arm64, required
+architecture arm64e.kernel"), leaving _sheng_pmgr_run undefined. We therefore
+reuse the exact compile command recorded in startup.o.json (the same pattern
+build-boot-progress.py and build-pagani-source-storage.py use) and validate
+the object with kernel_target.check_object before archiving.
 """
-import os
+import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 
@@ -23,42 +33,44 @@ if not (TREE / 'scripts' / 'build-xnu-4k-baseline.sh').is_file():
 OUT = TREE / 'build' / 'sheng-platform-power'
 OUT.mkdir(parents=True, exist_ok=True)
 
-
-def run(command, **kwargs):
-    return subprocess.check_output([str(v) for v in command], timeout=120, **kwargs)
-
-
 # A reference kernel from a previous build enables the ABI-qualified bridge.
 # On a fresh tree there is none; link the no-op stub so the first kernel builds.
 references = sorted(TREE.glob('out/*/*/*/kernel/kernel.macho'))
 reference = references[0] if references else None
 
-if not reference:
-    stub = OUT / 'FirstPassStub.c'
-    stub.write_text(
-        '// First pass: no reference kernel yet; no-op bridge so the kernel links.\n'
-        '// Rebuild after a kernel exists to link the ABI-qualified ShengPlatformPower bridge.\n'
-        'void sheng_pmgr_run(void);\n'
-        'void sheng_pmgr_run(void)\n'
-        '{\n'
-        '}\n'
-    )
-    try:
-        run(['xcrun', '--sdk', 'iphoneos', 'clang', '-arch', 'arm64', '-mkernel',
-             '-miphoneos-version-min=17.0', '-Os', '-c', stub, '-o', OUT / 'FirstPassStub.o'])
-        run(['xcrun', 'ar', 'rcs', OUT / 'libShengPlatformPower.a', OUT / 'FirstPassStub.o'])
-    except FileNotFoundError:
-        # Linux/local validation only: emit the stub source and a marker; the
-        # macOS runner performs the real xcrun compile.
-        (OUT / 'libShengPlatformPower.a.stub').write_bytes(stub.read_bytes())
-        print('PMGR bridge: stub source staged (xcrun unavailable on this host).')
-        sys.exit(0)
-    print('PMGR bridge: no reference kernel yet; linked a no-op sheng_pmgr_run. '
-          'Rebuild the kernel to link the ABI-qualified bridge.')
-    sys.exit(0)
+stub = OUT / 'FirstPassStub.c'
+stub.write_text(
+    '// First pass: no reference kernel yet; no-op bridge so the kernel links.\n'
+    '// Rebuild after a kernel exists to link the ABI-qualified ShengPlatformPower bridge.\n'
+    'void sheng_pmgr_run(void);\n'
+    'void sheng_pmgr_run(void)\n'
+    '{\n'
+    '}\n'
+)
 
-# Reference kernel present: the full ABI-qualified bridge is a device-specific
-# follow-up (exact kernelcache bindings). For now keep the link working with the
-# stub so boot can proceed; do not silently change the audited ABI.
-print(f'PMGR bridge: reference kernel found at {reference}. '
-      'Using the no-op stub until the ABI-qualified bridge is adapted.')
+# The kernel compiler helpers live in the checked-out UniXNU framework tree.
+# Reuse the recorded kernel compile command so the object's Mach-O subtype is
+# arm64e.kernel, which is what the XNU link step requires.
+compile_command = runpy.run_path(str(TREE / 'scripts' / 'build-arm-platform.py'))['compile_command']
+check_object = runpy.run_path(str(TREE / 'scripts' / 'kernel_target.py'))['check_object']
+recipe = TREE / 'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/osfmk/DEVELOPMENT/startup.o.json'
+record = json.loads(recipe.read_text().strip().rstrip(','))
+
+obj = OUT / 'FirstPassStub.o'
+command = compile_command(record, stub, obj)
+# No kernel runtime helpers, no packet/PAC ABI surprises in this global symbol.
+command += ['-ffreestanding', '-fno-builtin', '-fno-stack-protector', '-mgeneral-regs-only']
+subprocess.run(command, cwd=record['directory'], check=True)
+check_object(obj.read_bytes(), obj.name)
+
+archive = OUT / 'libShengPlatformPower.a'
+archive.unlink(missing_ok=True)
+subprocess.run(['xcrun', 'ar', 'rcs', archive, obj], check=True)
+
+if reference:
+    print(f'PMGR bridge: reference kernel found at {reference}. '
+          'Using the no-op stub until the ABI-qualified bridge is adapted.')
+else:
+    print('PMGR bridge: no reference kernel yet; linked a no-op sheng_pmgr_run '
+          'with the kernel arm64e.kernel ABI. Rebuild the kernel to link the '
+          'ABI-qualified bridge.')
