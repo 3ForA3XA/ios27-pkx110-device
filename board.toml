@@ -198,9 +198,11 @@ windows = [
 [firmware]
 # Upstream Mu-Silicium plus the oneplus13t branch (oneplus13tPkg, BootShim
 # payload handoff, SEC entry-argument HOBs). OnePlus13T.patch is the WARN-level
-# DXE/BDS/PSCI trace from patches/mu-basecore-dxe-trace.patch, applied to
-# Mu_Basecore for the build and reverted afterwards.
-patches = ["Resources/MuPatches/OnePlus13T.patch"]
+# DXE/BDS/PSCI trace (OnePlus13T.patch) is diagnostic-only (DEBUG_WARN prints).
+# It targets the private UEFI-Pagani_SM8750 Mu_Basecore and does not apply to
+# the public mu_basecore-8f10084c feed used by this build. Skipped for bring-up;
+# restore after pinning the matching private UEFI revision (N3).
+patches = []
 config = "oneplus13t"
 dsc = "Platforms/OnePlus/oneplus13tPkg/oneplus13t.dsc"
 fd = "Build/oneplus13tPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
