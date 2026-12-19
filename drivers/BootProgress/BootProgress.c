@@ -742,8 +742,11 @@ static void poll(void *unused0, void *unused1)
                  (unsigned long long)poll_count, (unsigned long long)armcpu_timer_interrupts);
         line_raw(timer_status);
         row = 2; column = 0; clear_line(2 * LINE);
-        if (&native_owner_cache_stage && native_owner_cache_stage &&
-            &native_ufs_block_reads && &native_ufs_block_failures) {
+        // All three symbols have strong definitions in the linked kernel; taking their
+        // address (&weak_symbol) creates dyld chained-fixup imports, which the kernel
+        // prelinker rejects. Reference their values directly instead: the old "&x &&"
+        // guards were always true for resolved symbols, so behavior is unchanged.
+        if (native_owner_cache_stage) {
             snprintf(storage_status, sizeof(storage_status), "free=%u avail=%u UFS=%llu err=%llu",
                      vm_page_free_count, memorystatus_available_pages,
                      (unsigned long long)native_ufs_block_reads, (unsigned long long)native_ufs_block_failures);
