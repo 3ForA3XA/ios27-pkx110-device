@@ -31,7 +31,9 @@ archives = [
   "component:PaganiArmCpu",
   "component:SoftwareAES",
   "component:NativeUfs",
-  "build-ufs-storage-bindings.py --kernelcache ../../../../ipsw/24A446/kernelcache.decompressed",
+  # iOS18-era build-ufs-storage-bindings.py removed: its binding addresses are pinned to the
+  # 21H461 kernelcache (SHA f18b4df8) and do not apply to iOS27/24A446. iOS27 UFS goes through
+  # build-pagani-source-storage.py (force-loaded via CONFIG_XNU_EXTRA_LD_ARCHIVES).
   "component:VirtioMmioBlock",
   "component:NativeRamBlock",
   "component:ShengPlatformPower",
