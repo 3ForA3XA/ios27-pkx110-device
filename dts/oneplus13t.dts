@@ -58,5 +58,7 @@
 &gmu { status = "okay"; };
 &gpucc { status = "okay"; };
 &gpu_smmu { status = "okay"; };
-&qfprom { status = "okay"; };
-&llcc { status = "okay"; };
+// qfprom/llcc are intentionally absent from the SM8750 common feed's dtsi
+// (commit b79d675 "Stage disabled Adreno 830 resources"). Referencing them here
+// made dtc fail with "Label or path qfprom/llcc not found". GPU is deferred in
+// bring-up (Adreno830 build=[]), so these status overrides are not needed.
