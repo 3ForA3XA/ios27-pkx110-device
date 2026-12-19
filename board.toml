@@ -94,8 +94,12 @@ kernel = "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.u
 kernelcache_sha256 = "38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a"
 slide = "-0x1000000"
 early_security_init = "com.apple.driver.AppleMobileFileIntegrity=0xfffffe00092551ac"
-# Official iOS27 brings up with --fileset-reference + --allow-missing (see profile.toml);
-# a device-level override can restore these if bring-up needs a tighter match.
+# Official iOS27 profile adds --fileset-reference (a symbol-bearing RELEASE kernel
+# from scripts/build-fileset-release-reference.py --lto) + --allow-missing. That
+# reference is not pre-staged by the build workflow, so bring-up uses the
+# no-reference fileset match with --allow-missing (unmatched calls -> panic stub).
+# Restore the full reference args here once bring-up needs a tighter match.
+extra_args = ["--allow-missing"]
 roots = [
   "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib",
   "com.apple.driver.AppleARMPlatform",
