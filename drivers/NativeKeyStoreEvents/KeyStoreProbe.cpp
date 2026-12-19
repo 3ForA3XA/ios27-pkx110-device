@@ -34,7 +34,7 @@ void native_keyevents_open_refused(void) {
 // boot-progress is off in this minimal image, so the BootProgress component is absent;
 // provide the diagnostic rows and the trace sink the kernel patches weakly import.
 char boot_progress_ext[8][48] __attribute__((weak));
-extern "C" __attribute__((weak)) void boot_progress_trace(const char *) {}
+extern "C" __attribute__((weak, visibility("hidden"))) void boot_progress_trace(const char *) {}
 volatile uint32_t native_aks_opens, native_aks_calls;
 volatile uint32_t native_aks_user_calls, native_aks_overflow_calls, native_aks_last_overflow_sel;
 volatile uint32_t native_aks_sel_count[SHENG_AKS_DIAG_SELECTORS];
