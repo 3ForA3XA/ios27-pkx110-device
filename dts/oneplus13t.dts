@@ -29,12 +29,13 @@
             no-map;
         };
     };
-};
-// Wi-Fi: needed for com.apple.wifid to start (drivers-27.md 4.2)
-wlan {
-    unixnu,adt-name = "wlan";
-    compatible = "qcom,wcn";
-    status = "okay";
+    // Wi-Fi: needed for com.apple.wifid to start (drivers-27.md 4.2)
+    // Must live inside the root node: a bare top-level node is a dtc syntax error.
+    wlan {
+        unixnu,adt-name = "wlan";
+        compatible = "qcom,wcn";
+        status = "okay";
+    };
 };
 &cpu0 { status = "okay"; };
 &cpu1 { status = "okay"; };
