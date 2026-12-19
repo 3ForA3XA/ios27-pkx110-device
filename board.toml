@@ -37,7 +37,7 @@ archives = [
   "component:VirtioMmioBlock",
   "component:NativeRamBlock",
   "component:ShengPlatformPower",
-  "build-pagani-verified-root-probe.py --component os --include-systemos",
+  "build-verified-root-probe.py --component os --include-systemos",
   "component:GopFramebuffer",
   # The A830 driver archive, then the board glue (PaganiGpuBoard, pagani_gpu_start) and the pinned gen80000 firmware
   # appended to it (scripts/build-pagani-gpu.py). The driver runs only with pagani-gpu=1 ([payload] kernel_args);
