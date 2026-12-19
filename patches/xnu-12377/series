@@ -1,5 +1,4 @@
 crash-trace.patch
-pagani-27-early-progress-t0sz.patch
 pagani-audio-addon-mount.patch
 pagani-bootstrap.patch
 phone-27-builtin-boot-args.patch
@@ -22,6 +21,7 @@ phone-27-spawnattr-layout.patch
 phone-27-staged-apps-union.patch
 phone-27-user-ptrauth-zero-key.patch
 phone-27-user-t0sz.patch
+pagani-27-early-progress-t0sz.patch
 phone-app-exec-count.patch
 phone-bindfs-vget.patch
 phone-boot-facts.patch
