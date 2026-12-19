@@ -82,6 +82,15 @@ public:
 
 OSDefineMetaClassAndStructors (NativeUfs, IOService)
 
+#if defined(NATIVE_UFS_SOURCE_API) && NATIVE_UFS_SOURCE_API
+// SourceStorage.cpp owns registration/attachment and asks for the UFS service
+// through this factory (ShengUfs 6dafef9 / NativeUfs ORIGIN.diff).
+extern "C" IOService *native_ufs_source_create (void)
+{
+  return new NativeUfs;
+}
+#endif
+
 static uint32_t read32 (uintptr_t base, unsigned offset)
 {
   return *reinterpret_cast<volatile uint32_t *> (base + offset);
