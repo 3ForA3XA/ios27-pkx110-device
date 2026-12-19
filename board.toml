@@ -42,11 +42,11 @@ archives = [
   # signed policies in scripts/policies/ipados-27.0.1-24A446/, producing root-policies.bin + RootAnchor.c.
   # The old private build-verified-root-probe.py read iOS18/21H461 dmg data and is removed.
   "component:GopFramebuffer",
-  # The A830 driver archive, then the board glue (PaganiGpuBoard, pagani_gpu_start) and the pinned gen80000 firmware
-  # appended to it (scripts/build-pagani-gpu.py). The driver runs only with pagani-gpu=1 ([payload] kernel_args);
-  # dropping that argument (--kernel-arg pagani-gpu=0) gives the CPU-composited image of before.
-  "component:Adreno830",
-  "build-pagani-gpu.py",
+  # Adreno830 GPU chain deferred to phase 3 (GPU adaptation). The Adreno830 component is build_stage=embedded
+  # with build=[], so archive_plan never produces libAdreno830.a, and build-pagani-gpu.py then fails its
+  # "libAdreno830.a missing; list component:Adreno830 before this script" check. Its source also needs a
+  # --local-module driver:Adreno830 that the CI workflow does not pass. Bring-up (phase 0/1) uses CPU-composited
+  # display with no GPU; re-add "component:Adreno830" + "build-pagani-gpu.py" plus the local module in phase 3.
   # ADSP bring-up (pagani-adsp=1, default off) appended to the A830 archive, and the audio service (pagani-audio=1, default off;
   # its archive is force-loaded through CONFIG_XNU_EXTRA_LD_ARCHIVES in the defconfig).
   "component:PaganiAdsp",
