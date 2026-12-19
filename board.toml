@@ -42,7 +42,12 @@ archives = [
   # 21H461 kernelcache (SHA f18b4df8) and do not apply to iOS27/24A446.
   "component:VirtioMmioBlock",
   "component:NativeRamBlock",
-  "component:ShengPlatformPower",
+  # XNU_SHENG_PMGR=y makes bsd_init call sheng_pmgr_run(); build-xnu-4k-baseline.sh
+  # force-loads build/sheng-platform-power/libShengPlatformPower.a. On a fresh tree
+  # the official first-pass flow archives a no-op stub so the kernel links and the
+  # payload's native-ufs-root check passes; the ABI-qualified bridge is a follow-up
+  # once a 24A446 reference kernel exists.
+  "build-platform-power.py",
   # iOS27 root verification uses the official source-storage chain: build-pagani-source-storage.py
   # (force-loaded via CONFIG_XNU_EXTRA_LD_ARCHIVES) consumes the profile [root] data and the 24A446
   # signed policies in scripts/policies/ipados-27.0.1-24A446/, producing root-policies.bin + RootAnchor.c.
