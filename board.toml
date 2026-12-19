@@ -30,10 +30,16 @@ archives = [
   "build-libpthread-kernel.py",
   "component:PaganiArmCpu",
   "component:SoftwareAES",
-  "component:NativeUfs",
+  # iOS27 source-storage chain (official sheng design, oneplus13t adapter): build-pagani-source-storage.py
+  # compiles the source UFS runtime (NativeUfs + SourceStorage + SourceRootPolicies/Binding + RamBlock +
+  # KeyStoreEvents + PaganiVerifiedRoot) into libPaganiSourceStorage.a, which defconfig force-loads. This is
+  # the sole producer of native_verified_block_* / native_ram_block_* symbols and of root-policies.bin.
+  # It replaces component:NativeUfs (whose build-arm-driver.py lib lacks the verified-block symbols).
+  # It consumes the official 24A446 [root] data (env from profile) and the signed policies shipped in
+  # scripts/policies/ipados-27.0.1-24A446/ (committed to the framework fork).
+  "build-pagani-source-storage.py",
   # iOS18-era build-ufs-storage-bindings.py removed: its binding addresses are pinned to the
-  # 21H461 kernelcache (SHA f18b4df8) and do not apply to iOS27/24A446. iOS27 UFS goes through
-  # build-pagani-source-storage.py (force-loaded via CONFIG_XNU_EXTRA_LD_ARCHIVES).
+  # 21H461 kernelcache (SHA f18b4df8) and do not apply to iOS27/24A446.
   "component:VirtioMmioBlock",
   "component:NativeRamBlock",
   "component:ShengPlatformPower",
