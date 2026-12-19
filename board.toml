@@ -37,7 +37,10 @@ archives = [
   "component:VirtioMmioBlock",
   "component:NativeRamBlock",
   "component:ShengPlatformPower",
-  "build-verified-root-probe.py --component os --include-systemos",
+  # iOS27 root verification uses the official source-storage chain: build-pagani-source-storage.py
+  # (force-loaded via CONFIG_XNU_EXTRA_LD_ARCHIVES) consumes the profile [root] data and the 24A446
+  # signed policies in scripts/policies/ipados-27.0.1-24A446/, producing root-policies.bin + RootAnchor.c.
+  # The old private build-verified-root-probe.py read iOS18/21H461 dmg data and is removed.
   "component:GopFramebuffer",
   # The A830 driver archive, then the board glue (PaganiGpuBoard, pagani_gpu_start) and the pinned gen80000 firmware
   # appended to it (scripts/build-pagani-gpu.py). The driver runs only with pagani-gpu=1 ([payload] kernel_args);
@@ -80,19 +83,45 @@ archives = [
 [kernel.prelink]
 tool = "kits/XnuPrelink/emit_prelink.py"
 kernel = "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf"
-kernelcache_sha256 = "f18b4df865405f2a287b84977d7aca745e056d656d9fc9df1662970ce2969de7"
+# All prelink inputs below are aligned to the official ipados-27.0.1-24A446 profile
+# (UniXNU/UniXNU profiles/os/ipados-27.0.1-24A446/profile.toml), not the iOS18/21H461 values.
+kernelcache_sha256 = "38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a"
 slide = "-0x1000000"
-early_security_init = "com.apple.driver.AppleMobileFileIntegrity=0xfffffff005ab4ae0"
+early_security_init = "com.apple.driver.AppleMobileFileIntegrity=0xfffffe00092551ac"
+# Official iOS27 brings up with --fileset-reference + --allow-missing (see profile.toml);
+# a device-level override can restore these if bring-up needs a tighter match.
 roots = [
-  "com.apple.iokit.IOStorageFamily", "com.apple.filesystems.apfs",
-  "com.apple.driver.AppleMobileFileIntegrity", "com.apple.kext.CoreTrust",
-  "com.apple.security.sandbox", "com.apple.driver.ApplePMGR",
   "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib",
-  "com.apple.iokit.IOSurface", "com.apple.iokit.IOMobileGraphicsFamily",
-  "com.apple.iokit.IOHIDFamily", "com.apple.iokit.IOHIDEventDriver",
-  # IOAcceleratorES, the base of the staged AGXAccelerator: S9 loads it with OSKextLoadKextWithIdentifier
-  # (ARCHITECTURE 3.3, 7.3); the 13T roots replace the OS profile's, so it must be listed here.
+  "com.apple.driver.AppleARMPlatform",
+  "com.apple.driver.AppleARMWatchdogTimer",
+  "com.apple.driver.AppleAudioClockLibs",
+  "com.apple.driver.AppleEffaceableStorage",
+  "com.apple.driver.AppleIISController",
+  "com.apple.driver.AppleM2ScalerCSCDriver",
+  "com.apple.driver.AppleMobileFileIntegrity",
+  "com.apple.driver.ApplePMGR",
+  "com.apple.driver.IODARTFamily",
+  "com.apple.filesystems.apfs",
+  "com.apple.iokit.CoreAnalyticsFamily",
+  "com.apple.iokit.IOAVFamily",
+  "com.apple.iokit.IOAudio2Family",
+  "com.apple.iokit.IOCECFamily",
+  "com.apple.iokit.IOCryptoAcceleratorFamily",
   "com.apple.iokit.IOGPUFamily",
+  "com.apple.iokit.IOHDCPFamily",
+  "com.apple.iokit.IOMobileGraphicsFamily",
+  "com.apple.iokit.IOReportFamily",
+  "com.apple.iokit.IOSlowAdaptiveClockingFamily",
+  "com.apple.iokit.IOStorageFamily",
+  "com.apple.iokit.IOSurface",
+  "com.apple.kec.Libm",
+  "com.apple.kec.corecrypto",
+  "com.apple.kext.AppleMatch",
+  "com.apple.kext.CoreTrust",
+  "com.apple.security.AppleImage4",
+  "com.apple.security.sandbox",
+  "com.apple.iokit.IOHIDFamily",
+  "com.apple.iokit.IOHIDEventDriver",
 ]
 
 [payload]
@@ -125,8 +154,9 @@ packed_data_ramdisk = true
 # 2026-10-30 with the A830 GPU desktop, matching dram_size above. 4 GiB left ~1.2 GB available under the GPU desktop.
 # One image can take another window with 工具/make-a830-layout.sh's A830_OWNED_MEMORY; above 6 GiB the kernel needs phone-bootstrap-tables.patch.
 owned_memory_size = "0x180000000"
-# OS IOMedia UUID confirmed by the mode 12 hardware report.
-root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
+# Official 24A446 OS volume UUID (profile [root] os_volume_uuid). The old 04769D26 was the
+# iOS18/21H461 on-device volume from the mode-12 report and does not match the 24A446 IPSW image.
+root_match_volume_uuid = "2F8E6EED-68D5-4261-B8A3-12571BAA2DD4"
 
 [bootimg]
 # This ABL loads init_boot's ramdisk even during fastboot boot.
